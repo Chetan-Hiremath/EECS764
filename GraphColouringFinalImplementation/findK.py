@@ -2,9 +2,7 @@ from typing import Dict, Set, Iterable
 from itertools import product
 import findSolution
 from itertools import combinations
-import networkx as nx
 import random
-from networkx.algorithms.approximation import max_clique
 
 Graph = Dict[int, Set[int]]
 Colouring = Dict[int, int]
@@ -132,14 +130,16 @@ def merge(graph, u, v):
 
 '''
 Heuristic approximation to find a lower bound
-Uses networkx to find lower_bound
 '''
 def greedy_clique_lower_bound(graph):
 
-    G = nx.Graph(graph)
-    approx_clique = max_clique(G)
-    lower_bound = len(approx_clique)
-    return lower_bound
+    clique = set()
+    vertices = set(graph.keys())
+    while vertices:
+        best_nodes = max(vertices, key=lambda node: len(graph[node].intersection(vertices)))
+        clique.add(best_nodes)
+        vertices.intersection_update(graph[best_nodes])
+    return len(clique)
 
 '''
 Zykov's Algorithm
@@ -176,7 +176,6 @@ def zykov_coloring_starter(graph, best_k, coloring):
 
         # Case 2 Add Edge: Force nodes, u and v to be the different color
         # Does not run if it doesn't improve k
-        
         edge_graph = {node: set(neighbors) for node, neighbors in graph.items()}
         edge_graph[u].add(v)
         edge_graph[v].add(u)
